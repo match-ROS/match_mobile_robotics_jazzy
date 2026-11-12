@@ -32,7 +32,7 @@ def trajectory_goal(joints, points):
 
 
 def execute_trajectory(node, profile, points, *, mock, guard=lambda:None,
-                       feedback=lambda msg:None):
+                       feedback=lambda msg:None, action_client=None):
     """Caller checks geometry/state. Activate only this arm's native JTC.
 
     Cancel and deactivate this arm on interruption/telemetry error/timeout.
@@ -40,7 +40,8 @@ def execute_trajectory(node, profile, points, *, mock, guard=lambda:None,
     """
     from .operations import switch
     controller='joint_trajectory_controller' if mock else 'scaled_joint_trajectory_controller'
-    client=ActionClient(node,FollowJointTrajectory,profile['namespace']+'/'+controller+'/follow_joint_trajectory')
+    own_client=action_client is None
+    client=action_client or ActionClient(node,FollowJointTrajectory,profile['namespace']+'/'+controller+'/follow_joint_trajectory')
     handle=None;requested=None;completed=False;switched=False
     def wait(future,timeout,check=True):
         end=time.monotonic()+timeout
@@ -75,4 +76,5 @@ def execute_trajectory(node, profile, points, *, mock, guard=lambda:None,
                     try:wait(handle.cancel_goal_async(),3,check=False)
                     except Exception:pass
                 if switched:switch(node,profile)
-        finally:client.destroy()
+        finally:
+            if own_client:client.destroy()
