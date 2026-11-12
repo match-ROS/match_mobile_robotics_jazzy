@@ -36,6 +36,11 @@ set `REMOTE_WS` or the GUI's Remote WS field to the path on the remote computer.
 
 ## Overview
 
+For local stationary multi-UR clients, see the
+[MATCH UR-only adapter](ur_robot/match_ur_hardware/README.md). The UWA client
+uses it under ROS 2 Lyrical with its own inventory/UI; existing MuR launches
+and their defaults remain unchanged. Motion controllers start inactive.
+
 This repository is a ROS 2 Jazzy monorepo-style workspace containing simulation, description, control, navigation and utility packages for multiple mobile robot platforms (MiR-like, MUR, UR arm in Gazebo / gz sim) plus example four–wheel-steering control.
 
 Key components:

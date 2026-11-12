@@ -96,7 +96,7 @@ class URStartupEnable(Node):
     def _call_program_running(self):
         future = self._program_running_client.call_async(IsProgramRunning.Request())
         if not self._wait_for_future(future, min(self._service_timeout, 2.0)):
-            self.get_logger().warn('UR Dashboard program_running query timed out.')
+            self.get_logger().warning('UR Dashboard program_running query timed out.')
             return None
         if future.result() is None:
             return None
@@ -117,7 +117,7 @@ class URStartupEnable(Node):
         if not client.wait_for_service(timeout_sec=timeout):
             message = f'{label} service did not become available.'
             if warn_only:
-                self.get_logger().warn(message)
+                self.get_logger().warning(message)
             else:
                 self.get_logger().error(message)
             return None
@@ -126,7 +126,7 @@ class URStartupEnable(Node):
         if not self._wait_for_future(future, timeout):
             message = f'{label} service timed out.'
             if warn_only:
-                self.get_logger().warn(message)
+                self.get_logger().warning(message)
             else:
                 self.get_logger().error(message)
             return None
@@ -135,7 +135,7 @@ class URStartupEnable(Node):
         if response is None:
             message = f'{label} returned no response.'
             if warn_only:
-                self.get_logger().warn(message)
+                self.get_logger().warning(message)
             else:
                 self.get_logger().error(message)
             return None
@@ -143,7 +143,7 @@ class URStartupEnable(Node):
         if response.success:
             self.get_logger().info(f'{label} accepted: {response.message}')
         elif warn_only:
-            self.get_logger().warn(f'{label} failed: {response.message}')
+            self.get_logger().warning(f'{label} failed: {response.message}')
         else:
             self.get_logger().error(f'{label} failed: {response.message}')
         return response
@@ -151,7 +151,7 @@ class URStartupEnable(Node):
     def _recover_dashboard_blockers(self):
         if not self._recover_dashboard_blockers_enabled:
             return
-        self.get_logger().warn(
+        self.get_logger().warning(
             'Trying to clear transient UR dashboard blockers before retrying startup.'
         )
         cleanup_steps = (
@@ -178,7 +178,7 @@ class URStartupEnable(Node):
             return True
 
         if response is not None:
-            self.get_logger().warn(f'UR program is not running yet: {response.answer}')
+            self.get_logger().warning(f'UR program is not running yet: {response.answer}')
 
         if self._program_running_wait_timeout > 0.0:
             self.get_logger().info(
@@ -199,7 +199,7 @@ class URStartupEnable(Node):
             if play_response is not None and play_response.success:
                 if self._wait_for_program_running(self._service_timeout):
                     return True
-                self.get_logger().warn(
+                self.get_logger().warning(
                     'UR program did not report running after Dashboard play.'
                 )
             elif attempt < attempts:
@@ -247,7 +247,7 @@ class URStartupEnable(Node):
             self.get_logger().info(f'UR SetMode succeeded: {result.message}')
             return True
         if 'Reached target robot mode' in result.message:
-            self.get_logger().warn(
+            self.get_logger().warning(
                 f'UR SetMode reached the requested robot mode, but reported: {result.message}'
             )
             return True
@@ -259,7 +259,7 @@ class URStartupEnable(Node):
         attempts = self._set_mode_retries + 1
         for attempt in range(1, attempts + 1):
             if attempt > 1:
-                self.get_logger().warn(
+                self.get_logger().warning(
                     f'Retrying UR SetMode startup (attempt {attempt}/{attempts}).'
                 )
                 self._recover_dashboard_blockers()
