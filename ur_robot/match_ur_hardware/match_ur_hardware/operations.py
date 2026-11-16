@@ -56,7 +56,8 @@ def load_controllers(node,arm,*,mock):
             result=subprocess.run(['ros2','run','controller_manager','spawner',*wanted,
                 '-c',arm['namespace']+'/controller_manager','--param-file',str(file),
                 '--controller-manager-timeout','30','--service-call-timeout','30',
-                *(['--inactive'] if inactive else [])],capture_output=True,text=True,timeout=180)
+                *(['--inactive'] if inactive else []),
+                '--ros-args','-r',f'__ns:={arm["namespace"]}'],capture_output=True,text=True,timeout=180)
             output.append(result.stdout+result.stderr)
             if result.returncode:raise RuntimeError(output[-1][-2500:])
         return '\n'.join(output)[-2500:]

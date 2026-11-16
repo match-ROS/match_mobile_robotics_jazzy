@@ -27,6 +27,9 @@
   keep command clients, launch and jog transport on the corresponding domain.
   Preserve those drivers when opening a new GUI.
 - Keep controller parameters, namespaces, joint prefixes and reverse ports unique.
+  Runtime spawners must use the arm namespace as well as the absolute manager
+  path: Lyrical selects namespaced controller YAML by the spawner namespace.
+  Keep motion controllers inactive when loading them for preparation.
   Do not reuse MuR calibration files for UWA arms or guess missing IPs.
 - GUI process termination owns only its own process groups. Never blanket-kill ROS.
 

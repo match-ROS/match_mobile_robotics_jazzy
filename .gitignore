@@ -31,6 +31,10 @@ htmlcov/
 **/test_*.cc
 **/*_test.cc
 
+# Regression coverage for namespaced runtime controller loading.
+!ur_robot/match_ur_hardware/test/
+!ur_robot/match_ur_hardware/test/test_load_controller_namespace.py
+
 # Regression coverage for the MiR camera message conversion.
 !mir_robot/mir_launch_hardware/test/
 !mir_robot/mir_launch_hardware/test/test_mir_camera_bridge.py
