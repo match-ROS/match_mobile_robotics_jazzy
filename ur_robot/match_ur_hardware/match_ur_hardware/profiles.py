@@ -1,6 +1,7 @@
 """Validate local multi-UR identities and derive unique resources."""
 from copy import deepcopy
 import ipaddress
+import os
 from pathlib import Path
 import re
 
@@ -84,6 +85,19 @@ def controller_parameters(arm,upstream_file,*,mock):
         # Loaded inactive; operator activation is separate from driver launch.
         'enable_collision_avoidance':False,
     }}
+    if os.environ.get('UWA_PROTECTION_BACKEND') == 'minimal':
+        # Candidate opt-in: retain controller names/action endpoints so reviewed
+        # execution does not need a different ROS command API.
+        for name in ('joint_trajectory_controller','scaled_joint_trajectory_controller'):
+            source['controller_manager']['ros__parameters'][name]['type'] = (
+                'uwa_cell_protection/PausableJointTrajectoryController')
+            source[name]['ros__parameters'].update(
+                pause_joint_acceleration=0.2, pause_joint_velocity=0.1,
+                allow_trajectory_replacement=False)
+        source['controller_manager']['ros__parameters']['collision_hold_controller'] = {
+            'type':'uwa_cell_motion/CollisionHold'}
+        source['collision_hold_controller'] = {'ros__parameters':{
+            'joints':arm['joint_names'], 'deceleration':0.2}}
     source['controller_manager']['ros__parameters']['update_rate']=100 if mock else (500 if arm['ur_type'].endswith('e') or arm['ur_type']=='ur7e' else 125)
     result={f'{arm["namespace"]}/controller_manager':source['controller_manager']}
     for key,value in source.items():

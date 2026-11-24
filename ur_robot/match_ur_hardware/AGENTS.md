@@ -27,6 +27,12 @@
   keep command clients, launch and jog transport on the corresponding domain.
   Preserve those drivers when opening a new GUI.
 - Keep controller parameters, namespaces, joint prefixes and reverse ports unique.
+  Candidate minimal protection (user redesign request2026-11-24) is opt-in via
+  `UWA_PROTECTION_BACKEND=minimal`: preserve both trajectory controller names,
+  use `uwa_cell_protection/PausableJointTrajectoryController`, and preload the
+  six-joint collision hold inactive. The default backend stays unchanged until
+  a separately arranged runtime activation. Software pause preserves retained
+  trajectory actions; manual jog/velocity modes require a fresh explicit start.
   Runtime spawners must use the arm namespace as well as the absolute manager
   path: Lyrical selects namespaced controller YAML by the spawner namespace.
   Keep motion controllers inactive when loading them for preparation.

@@ -1,5 +1,6 @@
 """Local drivers only: no MuR, SSH, MiR, lift or automatic power-on."""
 from pathlib import Path
+import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch.actions import GroupAction, IncludeLaunchDescription, RegisterEventHandler, LogInfo, EmitEvent
@@ -38,6 +39,8 @@ def driver_actions(arm,directory,*,mock):
             'ur_configuration_controller']
     inactive=['joint_trajectory_controller','scaled_joint_trajectory_controller',
               'forward_velocity_controller',CARTESIAN]
+    if os.environ.get('UWA_PROTECTION_BACKEND') == 'minimal':
+        inactive.append('collision_hold_controller')
     def spawner(names,inactive=False):
         return Node(package='controller_manager',executable='spawner',namespace=ns,
             additional_env={'ROS_HOME':str(Path(directory)/'spawner_ros_home')},
