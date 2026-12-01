@@ -31,7 +31,10 @@ def driver_actions(arm,directory,*,mock):
         SetRemap('/tf',ns+'/tf'),SetRemap('/tf_static',ns+'/tf_static'),
         IncludeLaunchDescription(PythonLaunchDescriptionSource(str(share/'launch/ur_rsp.launch.py')),
             launch_arguments=arguments.items())])
+    minimal=os.environ.get('UWA_PROTECTION_BACKEND') == 'minimal'
     manager=Node(package='controller_manager',executable='ros2_control_node',namespace=ns,
+                 additional_env={'UWA_RTDE_JOINT_STATE_TOPIC':ns+'/rtde_joint_state'}
+                 if minimal and not mock else {},
                  parameters=[str(file)],remappings=[('~/robot_description',ns+'/robot_description'),
                      ('robot_description',ns+'/robot_description'),('/tf',ns+'/tf'),('/tf_static',ns+'/tf_static')],output='screen')
     active=['joint_state_broadcaster','io_and_status_controller',
@@ -39,7 +42,7 @@ def driver_actions(arm,directory,*,mock):
             'ur_configuration_controller']
     inactive=['joint_trajectory_controller','scaled_joint_trajectory_controller',
               'forward_velocity_controller',CARTESIAN]
-    if os.environ.get('UWA_PROTECTION_BACKEND') == 'minimal':
+    if minimal:
         inactive.append('collision_hold_controller')
     def spawner(names,inactive=False):
         return Node(package='controller_manager',executable='spawner',namespace=ns,
