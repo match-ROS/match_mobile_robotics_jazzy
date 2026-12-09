@@ -94,6 +94,8 @@ def controller_parameters(arm,upstream_file,*,mock):
             source[name]['ros__parameters'].update(
                 pause_joint_acceleration=0.2, pause_joint_velocity=0.1,
                 allow_trajectory_replacement=False)
+        if not mock and arm['namespace'] == '/uwa_hardware/left_rear':
+            source['scaled_joint_trajectory_controller']['ros__parameters']['probe_prefix'] = prefix
         source['controller_manager']['ros__parameters']['collision_hold_controller'] = {
             'type':'uwa_cell_motion/CollisionHold'}
         source['collision_hold_controller'] = {'ros__parameters':{
